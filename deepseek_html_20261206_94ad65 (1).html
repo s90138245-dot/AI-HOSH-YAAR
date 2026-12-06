@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>هوش‌یار | همراه هوشمند شما</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  * { font-family: 'Vazirmatn', sans-serif; }
+  html, body { height: 100%; }
+  :root {
+    --theme-primary: #6366f1; --theme-secondary: #8b5cf6; --theme-accent: #a78bfa;
+    --theme-bg1: #1e1b4b; --theme-bg2: #0f172a; --theme-bg3: #020617;
+    --orb1: #6366f1; --orb2: #ec4899; --orb3: #06b6d4;
+  }
+  body { background: radial-gradient(ellipse at top, var(--theme-bg1) 0%, var(--theme-bg2) 45%, var(--theme-bg3) 100%); overflow-x: hidden; transition: background .6s ease; }
+  .orb { position: fixed; border-radius: 50%; filter: blur(80px); opacity: .35; pointer-events: none; animation: float 14s ease-in-out infinite; transition: background .6s; }
+  .orb1 { width: 340px; height: 340px; background: var(--orb1); top: -80px; right: -60px; }
+  .orb2 { width: 300px; height: 300px; background: var(--orb2); bottom: -80px; left: -60px; animation-delay: -4s; }
+  .orb3 { width: 260px; height: 260px; background: var(--orb3); top: 40%; left: 50%; animation-delay: -8s; }
+  @keyframes float { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(20px,-30px) scale(1.1); } }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: #475569; border-radius: 3px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .fade-in { animation: fadeIn .35s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .pop-in { animation: popIn .35s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes popIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
+  .typing-dot { animation: blink 1.2s infinite; }
+  .typing-dot:nth-child(2) { animation-delay: .2s; }
+  .typing-dot:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,80%,100% { opacity: .25; } 40% { opacity: 1; } }
+  .glass { background: rgba(15,23,42,.55); backdrop-filter: blur(18px); border: 1px solid rgba(148,163,184,.15); }
+  .glow-btn { box-shadow: 0 0 24px color-mix(in srgb, var(--theme-primary) 60%, transparent); }
+  .glow-btn:hover { box-shadow: 0 0 36px var(--theme-primary); }
+  .mood-active { background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary)) !important; color:#fff !important; border-color: var(--theme-accent) !important; box-shadow: 0 0 20px var(--theme-secondary); transform: scale(1.06); }
+  #avatarFace { transition: all .4s ease; }
+  .mood-happy { box-shadow: 0 0 24px #facc15; border-color:#facc15; }
+  .mood-sad { box-shadow: 0 0 24px #3b82f6; border-color:#3b82f6; }
+  .mood-anxious { box-shadow: 0 0 24px #a855f7; border-color:#a855f7; }
+  .mood-neutral { box-shadow: 0 0 24px var(--theme-primary); border-color: var(--theme-primary); }
+  .mood-playful { box-shadow: 0 0 24px #22c55e; border-color:#22c55e; }
+  .tab-btn.active { background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary)); color:#fff; box-shadow: 0 4px 20px color-mix(in srgb, var(--theme-primary) 60%, transparent); }
+  .card { transition: transform .25s, box-shadow .25s, border-color .25s; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px color-mix(in srgb, var(--theme-primary) 40%, transparent); border-color: var(--theme-accent); }
+  .rps-btn { transition: all .15s; } .rps-btn:hover { transform: scale(1.1); }
+  .rps-btn.picked { transform: scale(1.15); box-shadow: 0 0 24px var(--theme-secondary); border-color: var(--theme-accent); }
+  .ttt-cell { transition: all .15s; } .ttt-cell:hover:not(.taken) { background: color-mix(in srgb, var(--theme-primary) 20%, transparent); }
+  .ttt-cell.win { background: rgba(34,197,94,.25); border-color:#22c55e; }
+  .word-letter { display:inline-block; padding:.35rem .6rem; margin:.15rem; border-radius:.5rem; background:#1e293b; border-bottom:3px solid var(--theme-primary); font-weight:700; letter-spacing:.15em; }
+  .word-letter.correct { background:#16a34a; border-color:#22c55e; color:#fff; }
+  .word-letter.present { background:#ca8a04; border-color:#eab308; color:#fff; }
+  .word-letter.absent { background:#1e293b; border-color:#334155; color:#475569; }
+  .lesson-block { background: rgba(30,41,59,.6); border:1px solid rgba(148,163,184,.15); border-radius: 1rem; }
+  .quiz-option { transition: all .2s; }
+  .quiz-option:hover:not(.disabled) { background: color-mix(in srgb, var(--theme-primary) 25%, transparent); border-color: var(--theme-accent); }
+  .quiz-option.correct { background: rgba(34,197,94,.25); border-color:#22c55e; }
+  .quiz-option.wrong { background: rgba(239,68,68,.25); border-color:#ef4444; }
+  .code-editor { background: #0d1117; border: 1px solid #30363d; border-radius: .75rem; font-family: 'Courier New', monospace; font-size: .85rem; color: #c9d1d9; line-height: 1.7; }
+  .code-editor textarea { background: transparent; color: #c9d1d9; border: none; outline: none; font-family: inherit; font-size: inherit; line-height: inherit; resize: vertical; width: 100%; padding: .75rem; min-height: 100px; }
+  .code-output { background: #0d1117; border: 1px solid #30363d; border-radius: .75rem; font-family: 'Courier New', monospace; font-size: .8rem; color: #c9d1d9; padding: .75rem; white-space: pre-wrap; word-break: break-word; max-height: 340px; overflow-y: auto; direction: ltr; text-align: left; }
+  .code-tab { background: rgba(30,41,59,.6); border: 1px solid #334155; transition: all .2s; }
+  .code-tab.active { background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary)); border-color: var(--theme-accent); color: #fff; }
+  .lang-btn { background: rgba(30,41,59,.6); border: 2px solid #334155; transition: all .25s; }
+  .lang-btn:hover { transform: translateY(-2px); border-color: var(--theme-accent); }
+  .lang-btn.active { background: linear-gradient(135deg, var(--theme-primary), var(--theme-secondary)); border-color: var(--theme-accent); color: #fff; box-shadow: 0 8px 30px color-mix(in srgb, var(--theme-primary) 50%, transparent); }
+  .chat-msg { animation: fadeIn .3s ease-out; }
+  .theme-swatch { width: 100%; aspect-ratio: 1; border-radius: 1rem; border: 3px solid transparent; cursor: pointer; transition: all .25s; position: relative; overflow: hidden; }
+  .theme-swatch:hover { transform: scale(1.05); }
+  .theme-swatch.active { border-color: #fff; box-shadow: 0 0 24px rgba(255,255,255,.5); }
+  .theme-swatch.active::after { content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+  .news-card { transition: all .25s; border: 1px solid rgba(148,163,184,.15); }
+  .news-card:hover { border-color: var(--theme-accent); transform: translateY(-2px); }
+  .weather-icon { font-size: 3rem; line-height: 1; }
+  .aqi-good { color: #22c55e; } .aqi-mod { color: #eab308; } .aqi-bad { color: #ef4444; }
+  .music-player { background: linear-gradient(135deg, rgba(99,102,241,.2), rgba(236,72,153,.2)); border: 1px solid rgba(148,163,184,.2); }
+  .progress-bar { background: rgba(148,163,184,.2); height: 6px; border-radius: 3px; overflow: hidden; cursor: pointer; }
+  .progress-fill { background: linear-gradient(90deg, var(--theme-primary), var(--theme-secondary)); height: 100%; width: 0%; transition: width .3s; }
+  .achievement-badge { transition: all .25s; }
+  .achievement-badge:hover { transform: scale(1.1) rotate(5deg); }
+  .achievement-badge.locked { filter: grayscale(1); opacity: .4; }
+  .stat-card { background: linear-gradient(135deg, rgba(99,102,241,.15), rgba(139,92,246,.1)); border: 1px solid rgba(148,163,184,.15); }
+  .recording-pulse { animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,.7); } 50% { box-shadow: 0 0 0 12px rgba(239,68,68,0); } }
+  .ocr-result { direction: ltr; text-align: left; font-family: monospace; }
+</style>
+</head>
+<body class="text-slate-100">
+<div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+
+<!-- پخش‌کننده موسیقی شناور -->
+<div id="musicFloating" class="fixed bottom-4 left-4 z-40 hidden">
+  <div class="music-player rounded-2xl p-3 w-72 shadow-2xl backdrop-blur-xl">
+    <div class="flex items-center gap-2 mb-2">
+      <div class="text-2xl" id="musicIcon">🎵</div>
+      <div class="flex-1 min-w-0">
+        <div class="text-xs font-bold text-white truncate" id="musicTitle">—</div>
+        <div class="text-[10px] text-slate-400" id="musicArtist">—</div>
+      </div>
+      <button id="closeMusic" class="text-slate-400 hover:text-white text-xs">✕</button>
+    </div>
+    <div class="progress-bar mb-2" id="musicProgress">
+      <div class="progress-fill" id="musicFill"></div>
+    </div>
+    <div class="flex justify-between items-center">
+      <span class="text-[10px] text-slate-400" id="musicTime">0:00</span>
+      <div class="flex gap-2">
+        <button id="musicPrev" class="text-slate-300 hover:text-white text-lg">⏮️</button>
+        <button id="musicPlay" class="text-white text-2xl">▶️</button>
+        <button id="musicNext" class="text-slate-300 hover:text-white text-lg">⏭️</button>
+      </div>
+      <span class="text-[10px] text-slate-400" id="musicDuration">0:00</span>
+    </div>
+  </div>
+</div>
+
+<div id="app" class="relative z-10 w-full max-w-2xl mx-auto h-[100dvh] flex flex-col">
+  <header class="text-center pt-3 pb-1 px-4">
+    <div class="flex items-center justify-center gap-3 relative">
+      <button id="settingsBtn" class="absolute left-0 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-2">⚙️</button>
+      <button id="avatarBtn" class="relative group">
+        <div id="avatarFace" class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl bg-slate-800 border-2 border-indigo-500 mood-neutral overflow-hidden">
+          <span id="avatarEmoji">🤖</span>
+          <img id="avatarImg" src="" alt="" class="hidden w-full h-full object-cover" />
+        </div>
+        <span class="absolute -bottom-1 -left-1 bg-indigo-600 rounded-full w-5 h-5 flex items-center justify-center text-[10px] border-2 border-slate-900">✏️</span>
+      </button>
+      <div class="text-right">
+        <h1 class="text-xl font-extrabold tracking-tight"><span class="bg-gradient-to-l from-indigo-400 to-pink-400 bg-clip-text text-transparent">هوش‌یار</span></h1>
+        <p class="text-slate-400 text-[10px]" id="statusLine">همراهی که حالت رو می‌فهمه 💜</p>
+      </div>
+    </div>
+  </header>
+
+  <nav class="flex gap-1 px-2 pt-1 pb-1 overflow-x-auto no-scrollbar justify-center">
+    <button class="tab-btn active px-2 py-1.5 rounded-full text-[10px] font-bold bg-slate-800/70 border border-slate-700 whitespace-nowrap" data-tab="chat">💬 چت</button>
+    <button class="tab-btn px-2 py-1.5 rounded-full text-[10px] font-bold bg-slate-800/70 border border-slate-700 whitespace-nowrap" data-tab="play">🎮 بازی</button>
+    <button class="tab-btn px-2 py-1.5 rounded-full text-[10px] font-bold bg-slate-800/70 border border-slate-700 whitespace-nowrap" data-tab="riddle">🧩 معما</button>
+    <button class="tab-btn px-2 py-1.5 rounded-full text-[10px] font-bold bg-slate-800/70 border border-slate-700 whitespace-nowrap" data-tab="lesson">📚 درس</button>
+    <button class="tab-btn px-2 py-1.5 rounded-full text-[10px] font-bold bg-slate-800/70 border border-slate-700 whitespace-nowrap" data-tab="code">💻 کد</button>
+    <button class="tab-btn px-2 py-1.5 rounded-full text-[10px] font-bold bg-slate-800/70 border border-slate-700 whitespace-nowrap" data-tab="lang">🌍 زبان</button>
+    <button class="tab-btn px-2 py-1.5 rounded-full text-[10px] font-bold bg-slate-800/70 border border-slate-700 whitespace-nowrap" data-tab="news">📰 اخبار</button>
+    <button class="tab-btn px-2 py-1.5 rounded-full text-[10px] font-bold bg-slate-800/70 border border-slate-700 whitespace-nowrap" data-tab="weather">🌤️ هوا</button>
+    <button class="tab-btn px-2 py-1.5 rounded-full text-[10px] font-bold bg-slate-800/70 border border-slate-700 whitespace-nowrap" data-tab="vision">📸 عکس</button>
+    <button class="tab-btn px-2 py-1.5 rounded-full text-[10px] font-bold bg-slate-800/70 border border-slate-700 whitespace-nowrap" data-tab="summarize">📄 خلاصه</button>
+    <button class="tab-btn px-2 py-1.5 rounded-full text-[10px] font-bold bg-slate-800/70 border border-slate-700 whitespace-nowrap" data-tab="voice">🎙️ صدا</button>
+    <button class="tab-btn px-2 py-1.5 rounded-full text-[10px] font-bold bg-slate-800/70 border border-slate-700 whitespace-nowrap" data-tab="music">🎵 موسیقی</button>
+    <button class="tab-btn px-2 py-1.5 rounded-full text-[10px] font-bold bg-slate-800/70 border border-slate-700 whitespace-nowrap" data-tab="stats">📊 آمار</button>
+    <button class="tab-btn px-2 py-1.5 rounded-full text-[10px] font-bold bg-slate-800/70 border border-slate-700 whitespace-nowrap" data-tab="achievements">🏆 دستاورد</button>
+  </nav>
+
+  <div class="flex-1 overflow-hidden relative">
+    <!-- چت -->
+    <section id="tab-chat" class="tab-panel absolute inset-0 flex flex-col">
+      <div id="moodBar" class="flex flex-wrap gap-1.5 justify-center py-1.5 px-3"></div>
+      <main id="chat" class="flex-1 overflow-y-auto px-4 py-2 space-y-3" aria-live="polite"></main>
+      <div id="quickBar" class="flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar"></div>
+      <footer class="p-2 pb-3">
+        <div class="glass rounded-2xl p-2 flex items-end gap-2 focus-within:border-indigo-500/60 transition-colors">
+          <button id="chatMicBtn" class="text-xl px-1" title="ضبط صدا">🎙️</button>
+          <textarea id="input" rows="1" placeholder="بنویس... (Enter برای ارسال)" class="flex-1 bg-transparent text-white text-sm px-3 py-2 outline-none resize-none placeholder:text-slate-500 leading-6 max-h-28"></textarea>
+          <button id="sendBtn" class="glow-btn bg-gradient-to-l from-indigo-600 to-purple-600 text-white rounded-xl px-4 py-2.5 text-sm font-bold transition-all active:scale-95 shrink-0 disabled:opacity-40">ارسال ✨</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- بازی -->
+    <section id="tab-play" class="tab-panel absolute inset-0 overflow-y-auto px-4 pb-6 hidden">
+      <div class="grid gap-3 mt-2">
+        <button class="card glass rounded-2xl p-4 text-right" data-game="word"><div class="flex items-center gap-3"><div class="text-3xl">🎯</div><div class="flex-1"><div class="font-bold text-indigo-300">حدس کلمه</div><div class="text-xs text-slate-400">کلمه ۵ حرفی در ۶ تلاش</div></div></div></button>
+        <button class="card glass rounded-2xl p-4 text-right" data-game="rps"><div class="flex items-center gap-3"><div class="text-3xl">✊</div><div class="flex-1"><div class="font-bold text-pink-300">سنگ، کاغذ، قیچی</div><div class="text-xs text-slate-400">بهترین از ۵ دور</div></div></div></button>
+        <button class="card glass rounded-2xl p-4 text-right" data-game="ttt"><div class="flex items-center gap-3"><div class="text-3xl">❌</div><div class="flex-1"><div class="font-bold text-cyan-300">دوز</div><div class="text-xs text-slate-400">۳×۳ با AI هوشمند</div></div></div></button>
+      </div>
+    </section>
+
+    <!-- معما -->
+    <section id="tab-riddle" class="tab-panel absolute inset-0 overflow-y-auto px-4 pb-6 hidden">
+      <div class="glass rounded-2xl p-4 mt-2">
+        <div class="flex items-center justify-between mb-3"><h2 class="font-bold text-indigo-300">🧩 معمای امروز</h2><button id="newRiddleBtn" class="text-xs bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-full font-bold">معمای جدید</button></div>
+        <div id="riddleText" class="text-sm leading-7 text-slate-200 min-h-[60px]">در حال آماده‌سازی...</div>
+        <div class="mt-3 flex gap-2"><input id="riddleAnswer" type="text" placeholder="جوابت..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500" /><button id="checkRiddleBtn" class="bg-indigo-600 hover:bg-indigo-500 rounded-xl px-4 py-2 text-sm font-bold">بررسی</button></div>
+        <div id="riddleFeedback" class="mt-2 text-sm min-h-[20px]"></div>
+      </div>
+      <div id="riddleHistory" class="mt-3 space-y-2"></div>
+    </section>
+
+    <!-- درس -->
+    <section id="tab-lesson" class="tab-panel absolute inset-0 overflow-y-auto px-4 pb-6 hidden">
+      <div class="glass rounded-2xl p-4 mt-2">
+        <h2 class="font-bold text-indigo-300 mb-2">📚 چی می‌خوای یاد بگیری؟</h2>
+        <div class="flex gap-2"><input id="lessonTopic" type="text" placeholder="مثلاً: فیزیک کوانتوم..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500" /><button id="teachBtn" class="bg-indigo-600 hover:bg-indigo-500 rounded-xl px-4 py-2 text-sm font-bold">آموزش</button></div>
+        <div id="lessonArea" class="mt-3"></div>
+      </div>
+    </section>
+
+    <!-- کد -->
+    <section id="tab-code" class="tab-panel absolute inset-0 overflow-y-auto px-4 pb-6 hidden">
+      <div class="glass rounded-2xl p-4 mt-2">
+        <h2 class="font-bold text-indigo-300 mb-1">💻 دستیار کدنویسی</h2>
+        <div class="flex gap-1.5 mb-3 overflow-x-auto no-scrollbar">
+          <button class="code-tab active text-xs px-3 py-1.5 rounded-full whitespace-nowrap" data-code="explain">📖 توضیح</button>
+          <button class="code-tab text-xs px-3 py-1.5 rounded-full whitespace-nowrap" data-code="debug">🐛 دیباگ</button>
+          <button class="code-tab text-xs px-3 py-1.5 rounded-full whitespace-nowrap" data-code="generate">✨ تولید</button>
+          <button class="code-tab text-xs px-3 py-1.5 rounded-full whitespace-nowrap" data-code="optimize">⚡ بهینه</button>
+        </div>
+        <div class="flex gap-1.5 mb-3 overflow-x-auto no-scrollbar">
+          <button class="lang-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700" data-lang="python">Python</button>
+          <button class="lang-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700" data-lang="javascript">JavaScript</button>
+          <button class="lang-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700" data-lang="html">HTML</button>
+          <button class="lang-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700" data-lang="java">Java</button>
+          <button class="lang-chip text-[11px] px-2.5 py-1 rounded-full bg-slate-800 border border-slate-700" data-lang="cpp">C++</button>
+        </div>
+        <div id="codeInputArea"><div class="code-editor mb-2"><textarea id="codeInput" rows="6" placeholder="// کدت رو اینجا بذار..." spellcheck="false"></textarea></div></div>
+        <div id="codePromptArea" class="hidden mb-2"><input id="codePrompt" type="text" placeholder="مثلاً: تابعی برای مرتب‌سازی..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500" /></div>
+        <div class="flex gap-2"><button id="codeSubmitBtn" class="flex-1 bg-gradient-to-l from-indigo-600 to-purple-600 text-white rounded-xl py-2.5 text-sm font-bold">اجرا ✨</button><button id="codeClearBtn" class="px-4 bg-slate-700 hover:bg-slate-600 rounded-xl text-sm">پاک</button></div>
+        <div id="codeResult" class="mt-3"></div>
+      </div>
+    </section>
+
+    <!-- زبان -->
+    <section id="tab-lang" class="tab-panel absolute inset-0 overflow-y-auto px-4 pb-6 hidden">
+      <div class="glass rounded-2xl p-4 mt-2">
+        <h2 class="font-bold text-indigo-300 mb-2">🌍 آموزش زبان</h2>
+        <div id="langGrid" class="grid grid-cols-2 gap-2 mb-3"></div>
+        <div id="langMain" class="hidden">
+          <div class="flex gap-1.5 mb-3 overflow-x-auto no-scrollbar">
+            <button class="lang-mode-tab active text-xs px-3 py-1.5 rounded-full bg-indigo-600 text-white whitespace-nowrap" data-mode="chat">💬 مکالمه</button>
+            <button class="lang-mode-tab text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 whitespace-nowrap" data-mode="grammar">✏️ گرامر</button>
+            <button class="lang-mode-tab text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 whitespace-nowrap" data-mode="word">📖 واژه</button>
+            <button class="lang-mode-tab text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 whitespace-nowrap" data-mode="translate">🔄 ترجمه</button>
+          </div>
+          <div id="langChat" class="hidden"><div id="langMessages" class="space-y-2 mb-2 max-h-72 overflow-y-auto p-2 rounded-xl bg-slate-900/40"></div><div class="flex gap-2"><input id="langInput" type="text" placeholder="پیامت..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500" /><button id="langSendBtn" class="bg-indigo-600 hover:bg-indigo-500 rounded-xl px-4 py-2 text-sm font-bold">ارسال</button></div></div>
+          <div id="langGrammar" class="hidden"><textarea id="grammarInput" rows="3" placeholder="متن..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500 mb-2"></textarea><button id="grammarBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 rounded-xl py-2 text-sm font-bold">تصحیح ✨</button><div id="grammarResult" class="mt-2"></div></div>
+          <div id="langWord" class="hidden text-center"><button id="newWordBtn" class="bg-indigo-600 hover:bg-indigo-500 rounded-xl px-4 py-2 text-sm font-bold mb-3">واژه جدید ✨</button><div id="wordCard" class="lesson-block p-5"></div></div>
+          <div id="langTranslate" class="hidden"><div class="grid grid-cols-2 gap-2 mb-2"><select id="srcLang" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option><option value="fr">Français</option><option value="de">Deutsch</option></select><select id="dstLang" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"><option value="en">English</option><option value="fa">فارسی</option><option value="ar">العربية</option><option value="fr">Français</option><option value="de">Deutsch</option></select></div><textarea id="transInput" rows="3" placeholder="متن..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500 mb-2"></textarea><button id="transBtn" class="w-full bg-indigo-600 hover:bg-indigo-500 rounded-xl py-2 text-sm font-bold mb-2">ترجمه ✨</button><div id="transResult" class="lesson-block p-3 text-sm"></div></div>
+          <div class="text-center mt-3"><button id="backLangBtn" class="text-xs text-slate-400 hover:text-white">← تغییر زبان</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- اخبار -->
+    <section id="tab-news" class="tab-panel absolute inset-0 overflow-y-auto px-4 pb-6 hidden">
+      <div class="glass rounded-2xl p-4 mt-2">
+        <div class="flex items-center justify-between mb-3"><h2 class="font-bold text-indigo-300">📰 اخبار گیم</h2><button id="refreshNewsBtn" class="text-xs bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-full font-bold">بازخوانی 🔄</button></div>
+        <div class="flex gap-1.5 mb-3 overflow-x-auto no-scrollbar">
+          <button class="news-filter active text-xs px-3 py-1.5 rounded-full bg-indigo-600 text-white whitespace-nowrap" data-cat="all">همه</button>
+          <button class="news-filter text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 whitespace-nowrap" data-cat="ایران">🇮🇷 ایران</button>
+          <button class="news-filter text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 whitespace-nowrap" data-cat="جهانی">🌍 جهانی</button>
+          <button class="news-filter text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 whitespace-nowrap" data-cat="موبایل">📱 موبایل</button>
+          <button class="news-filter text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 whitespace-nowrap" data-cat="PC">💻 PC</button>
+        </div>
+        <div id="newsList" class="space-y-2"><div class="text-center text-slate-400 py-4">در حال دریافت...</div></div>
+      </div>
+    </section>
+
+    <!-- آب‌وهوا -->
+    <section id="tab-weather" class="tab-panel absolute inset-0 overflow-y-auto px-4 pb-6 hidden">
+      <div class="glass rounded-2xl p-4 mt-2">
+        <h2 class="font-bold text-indigo-300 mb-3">🌤️ آب‌وهوا و کیفیت هوا</h2>
+        <div class="flex gap-2 mb-3"><input id="cityInput" type="text" placeholder="نام شهر..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500" /><button id="searchWeatherBtn" class="bg-indigo-600 hover:bg-indigo-500 rounded-xl px-4 py-2 text-sm font-bold">جستجو</button></div>
+        <div id="weatherResult"><div class="text-center text-slate-400 py-6">شهر را وارد کن</div></div>
+        <div class="flex flex-wrap gap-1.5 mt-3">
+          <button class="city-chip text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700" data-city="تهران">تهران</button>
+          <button class="city-chip text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700" data-city="اصفهان">اصفهان</button>
+          <button class="city-chip text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700" data-city="مشهد">مشهد</button>
+          <button class="city-chip text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700" data-city="شیراز">شیراز</button>
+          <button class="city-chip text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700" data-city="تبریز">تبریز</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 📸 تحلیل عکس -->
+    <section id="tab-vision" class="tab-panel absolute inset-0 overflow-y-auto px-4 pb-6 hidden">
+      <div class="glass rounded-2xl p-4 mt-2">
+        <h2 class="font-bold text-indigo-300 mb-2">📸 تحلیل عکس با AI</h2>
+        <p class="text-xs text-slate-400 mb-3">عکس آپلود کن، هوش‌یار توضیح می‌دهد</p>
+        <label class="block mb-3">
+          <input id="visionFile" type="file" accept="image/*" class="w-full text-xs text-slate-300 file:bg-indigo-600 file:border-0 file:rounded-lg file:px-3 file:py-2 file:text-white file:font-bold file:cursor-pointer bg-slate-800 border border-slate-700 rounded-xl p-1" />
+        </label>
+        <div id="visionPreview" class="hidden mb-3 text-center">
+          <img id="visionImg" class="max-h-48 mx-auto rounded-xl border border-slate-700" />
+        </div>
+        <div class="flex gap-1.5 mb-3 overflow-x-auto no-scrollbar">
+          <button class="vision-mode active text-xs px-3 py-1.5 rounded-full bg-indigo-600 text-white whitespace-nowrap" data-vmode="describe">🔍 توصیف</button>
+          <button class="vision-mode text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 whitespace-nowrap" data-vmode="food">🍕 غذا</button>
+          <button class="vision-mode text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 whitespace-nowrap" data-vmode="text">📝 استخراج متن</button>
+          <button class="vision-mode text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 whitespace-nowrap" data-vmode="translate">🌐 ترجمه</button>
+        </div>
+        <button id="visionBtn" class="w-full bg-gradient-to-l from-indigo-600 to-purple-600 text-white rounded-xl py-2.5 text-sm font-bold mb-3 disabled:opacity-40" disabled>تحلیل ✨</button>
+        <div id="visionResult" class="lesson-block p-3 text-sm min-h-[60px]"></div>
+      </div>
+    </section>
+
+    <!-- 📄 خلاصه متن -->
+    <section id="tab-summarize" class="tab-panel absolute inset-0 overflow-y-auto px-4 pb-6 hidden">
+      <div class="glass rounded-2xl p-4 mt-2">
+        <h2 class="font-bold text-indigo-300 mb-2">📄 خلاصه‌ساز هوشمند</h2>
+        <p class="text-xs text-slate-400 mb-3">متن یا PDF آپلود کن تا خلاصه کنم</p>
+        <div class="flex gap-1.5 mb-3 overflow-x-auto no-scrollbar">
+          <button class="sum-mode active text-xs px-3 py-1.5 rounded-full bg-indigo-600 text-white whitespace-nowrap" data-smode="short">✏️ کوتاه</button>
+          <button class="sum-mode text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 whitespace-nowrap" data-smode="bullet">📌 بولت</button>
+          <button class="sum-mode text-xs px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 whitespace-nowrap" data-smode="key">🔑 نکات کلیدی</button>
+        </div>
+        <textarea id="sumText" rows="6" placeholder="متن را اینجا بچسبان..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500 mb-2"></textarea>
+        <label class="block mb-3">
+          <span class="text-xs text-slate-400">یا PDF بارگذاری کن:</span>
+          <input id="pdfFile" type="file" accept=".pdf,.txt" class="mt-1 w-full text-xs text-slate-300 file:bg-indigo-600 file:border-0 file:rounded-lg file:px-3 file:py-1.5 file:text-white file:font-bold file:cursor-pointer bg-slate-800 border border-slate-700 rounded-xl p-1" />
+        </label>
+        <button id="sumBtn" class="w-full bg-gradient-to-l from-indigo-600 to-purple-600 text-white rounded-xl py-2.5 text-sm font-bold mb-3">خلاصه کن ✨</button>
+        <div id="sumResult" class="lesson-block p-3 text-sm min-h-[60px]"></div>
+      </div>
+    </section>
+
+    <!-- 🎙️ صدا -->
+    <section id="tab-voice" class="tab-panel absolute inset-0 overflow-y-auto px-4 pb-6 hidden">
+      <div class="glass rounded-2xl p-4 mt-2 text-center">
+        <h2 class="font-bold text-indigo-300 mb-2">🎙️ تبدیل گفتار به متن</h2>
+        <p class="text-xs text-slate-400 mb-4">دکمه را بزن و صحبت کن</p>
+        <button id="recordBtn" class="w-24 h-24 rounded-full bg-gradient-to-br from-red-500 to-pink-600 text-white text-4xl mb-4 transition-all active:scale-95 glow-btn">🎙️</button>
+        <p id="recordStatus" class="text-sm text-slate-400 mb-3">آماده ضبط</p>
+        <div id="voiceResult" class="lesson-block p-3 text-sm min-h-[60px] text-right hidden"></div>
+        <div id="voiceActions" class="hidden mt-3 flex gap-2">
+          <button id="voiceToChatBtn" class="flex-1 bg-indigo-600 hover:bg-indigo-500 rounded-xl py-2 text-sm font-bold">به چت بفرست</button>
+          <button id="voiceCopyBtn" class="px-4 bg-slate-700 hover:bg-slate-600 rounded-xl text-sm">کپی</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 🎵 موسیقی -->
+    <section id="tab-music" class="tab-panel absolute inset-0 overflow-y-auto px-4 pb-6 hidden">
+      <div class="glass rounded-2xl p-4 mt-2">
+        <h2 class="font-bold text-indigo-300 mb-2">🎵 موسیقی آرامش‌بخش</h2>
+        <p class="text-xs text-slate-400 mb-3">آهنگ‌های رایگان و بدون کپی‌رایت برای تمرکز و آرامش</p>
+        <div id="trackList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- 📊 آمار -->
+    <section id="tab-stats" class="tab-panel absolute inset-0 overflow-y-auto px-4 pb-6 hidden">
+      <div class="glass rounded-2xl p-4 mt-2">
+        <h2 class="font-bold text-indigo-300 mb-3">📊 آمار استفاده</h2>
+        <div id="statsGrid" class="grid grid-cols-2 gap-3"></div>
+        <div class="mt-3 text-center">
+          <button id="resetStatsBtn" class="text-xs text-red-400 hover:text-red-300">پاک کردن آمار</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 🏆 دستاوردها -->
+    <section id="tab-achievements" class="tab-panel absolute inset-0 overflow-y-auto px-4 pb-6 hidden">
+      <div class="glass rounded-2xl p-4 mt-2">
+        <h2 class="font-bold text-indigo-300 mb-3">🏆 دستاوردها</h2>
+        <div id="achievementsGrid" class="grid grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- مودال آواتار -->
+<div id="avatarModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div class="glass rounded-3xl p-5 w-full max-w-md pop-in">
+    <div class="flex justify-between items-center mb-3"><h3 class="font-bold text-lg">انتخاب آواتار</h3><button id="closeAvatar" class="text-slate-400 hover:text-white text-xl">✕</button></div>
+    <div id="emojiPicker" class="grid grid-cols-8 gap-2 mb-3"></div>
+    <label class="block"><span class="text-xs text-slate-400">آپلود عکس:</span><input id="avatarFile" type="file" accept="image/*" class="mt-1 w-full text-xs text-slate-300 file:bg-indigo-600 file:border-0 file:rounded-lg file:px-3 file:py-1.5 file:text-white file:font-bold file:cursor-pointer" /></label>
+    <div class="mt-4 flex gap-2"><button id="saveAvatar" class="flex-1 bg-indigo-600 hover:bg-indigo-500 rounded-xl py-2 font-bold">ذخیره</button><button id="resetAvatar" class="px-3 bg-slate-700 hover:bg-slate-600 rounded-xl py-2 text-sm">پیش‌فرض</button></div>
+  </div>
+</div>
+
+<!-- مودال تنظیمات -->
+<div id="settingsModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+  <div class="glass rounded-3xl p-5 w-full max-w-md pop-in">
+    <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">🎨 تنظیمات</h3><button id="closeSettings" class="text-slate-400 hover:text-white text-xl">✕</button></div>
+    <div class="mb-3"><p class="text-sm font-bold mb-2">تم رنگی</p><div id="themeGrid" class="grid grid-cols-4 gap-2"></div></div>
+    <div class="mb-3"><p class="text-sm font-bold mb-2">اندازه فونت</p><input id="fontSlider" type="range" min="90" max="120" value="100" class="w-full accent-indigo-500" /><div class="text-xs text-slate-400 text-center" id="fontValue">۱۰۰٪</div></div>
+    <div class="mb-3"><p class="text-sm font-bold mb-2">شخصیت</p><select id="personalitySel" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none"><option value="warm">💜 گرم</option><option value="funny">😂 شوخ</option><option value="formal">🎓 رسمی</option><option value="philosophy">🧠 فیلسوف</option><option value="coach">💪 مربی</option></select></div>
+    <button id="saveSettings" class="w-full bg-indigo-600 hover:bg-indigo-500 rounded-xl py-2.5 font-bold">ذخیره</button>
+  </div>
+</div>
+
+<script>
+/* ========== تنظیمات ========== */
+const CONFIG = {
+  API_KEY: "sk-2rVec8YNjEnpG1eAVDTQbfpo4N0mSo7UgBTALRRdrEkQZsw6",
+  API_URL: "https://api.gapgpt.app/v1/chat/completions",
+  MODEL: "gpt-4o-mini",
+  VISION_MODEL: "gpt-4o-mini",
+  TEMPERATURE: 0.85,
+  MAX_TOKENS: 800,
+  WEATHER_URL: "https://api.open-meteo.com/v1/forecast",
+  AIR_URL: "https://air-quality-api.open-meteo.com/v1/air-quality",
+};
+
+/* ========== تم‌ها ========== */
+const THEMES = {
+  purple: { name: "بنفش", primary: "#6366f1", secondary: "#8b5cf6", accent: "#a78bfa", bg1: "#1e1b4b", bg2: "#0f172a", bg3: "#020617", orb1: "#6366f1", orb2: "#ec4899", orb3: "#06b6d4", preview: "linear-gradient(135deg,#6366f1,#ec4899)" },
+  ocean: { name: "اقیانوس", primary: "#0ea5e9", secondary: "#06b6d4", accent: "#22d3ee", bg1: "#0c4a6e", bg2: "#082f49", bg3: "#020617", orb1: "#0ea5e9", orb2: "#06b6d4", orb3: "#14b8a6", preview: "linear-gradient(135deg,#0ea5e9,#14b8a6)" },
+  sunset: { name: "غروب", primary: "#f97316", secondary: "#ec4899", accent: "#fb923c", bg1: "#431407", bg2: "#1c0a02", bg3: "#0c0502", orb1: "#f97316", orb2: "#ec4899", orb3: "#ef4444", preview: "linear-gradient(135deg,#f97316,#ec4899)" },
+  forest: { name: "جنگل", primary: "#22c55e", secondary: "#10b981", accent: "#34d399", bg1: "#052e16", bg2: "#021a0e", bg3: "#000000", orb1: "#22c55e", orb2: "#10b981", orb3: "#14b8a6", preview: "linear-gradient(135deg,#22c55e,#10b981)" }
+};
+
+const MOODS = [
+  { key: "happy", emoji: "😊", label: "خوبم", avatar: "😄", color: "mood-happy" },
+  { key: "sad", emoji: "😔", label: "دلگیرم", avatar: "🥺", color: "mood-sad" },
+  { key: "anxious", emoji: "😰", label: "مضطربم", avatar: "😟", color: "mood-anxious" },
+  { key: "neutral", emoji: "😐", label: "معمولی", avatar: "🤖", color: "mood-neutral" },
+  { key: "playful", emoji: "🎮", label: "بازی می‌خوام", avatar: "🤩", color: "mood-playful" },
+];
+
+const PERSONALITIES = { warm: "گرم و مهربان باش.", funny: "شوخ باش.", formal: "رسمی باش.", philosophy: "فلسفی باش.", coach: "مربی انگیزشی باش." };
+const BASE_SYSTEM = `تو «هوش‌یار» هستی؛ دستیار فارسی‌زبان باهوش. فارسی طبیعی. پاسخ کوتاه. هرگز نگو «من هوش مصنوعی هستم».`;
+const MOOD_RULES = { happy: "پرانرژی.", sad: "همدلی کن.", anxious: "آرام باش.", neutral: "متعادل.", playful: "بازیگوش." };
+const QUICK_PROMPTS = { happy: ["چیز خنده‌دار بگو 😂", "خبر خوب بده"], sad: ["حالم خوب نیست", "جمله آرام‌بخش"], anxious: ["استرس دارم", "تمرین آرامش"], neutral: ["چطوری؟", "چیز جالب بگو"], playful: ["معما بگو 🧩", "بیا بازی"] };
+
+let currentMood = "neutral", history = [], isLoading = false;
+let avatarData = { type: "emoji", value: "🤖" };
+let settings = { theme: "purple", fontScale: 100, personality: "warm" };
+let stats = { chats: 0, riddles: 0, games: 0, photos: 0, summaries: 0, voices: 0, translations: 0, lessons: 0, codes: 0, news: 0 };
+let achievements = [];
+
+/* ========== دستاوردها ========== */
+const ACHIEVEMENTS = [
+  { id: "first_chat", icon: "💬", name: "اولین کلمه", desc: "اولین پیام چت", check: s => s.chats >= 1 },
+  { id: "chatty", icon: "🗣️", name: "پرحرف", desc: "۱۰ پیام چت", check: s => s.chats >= 10 },
+  { id: "riddle_master", icon: "🧩", name: "معمار معما", desc: "۵ معما", check: s => s.riddles >= 5 },
+  { id: "gamer", icon: "🎮", name: "گیمر", desc: "۳ بازی", check: s => s.games >= 3 },
+  { id: "photographer", icon: "📸", name: "عکاس", desc: "۳ عکس تحلیل شده", check: s => s.photos >= 3 },
+  { id: "summarizer", icon: "📄", name: "خلاصه‌گر", desc: "۳ خلاصه", check: s => s.summaries >= 3 },
+  { id: "voice_user", icon: "🎙️", name: "گوینده", desc: "۲ بار ضبط صدا", check: s => s.voices >= 2 },
+  { id: "polyglot", icon: "🌍", name: "چندزبانه", desc: "۳ ترجمه", check: s => s.translations >= 3 },
+  { id: "student", icon: "📚", name: "دانش‌آموز", desc: "۳ درس", check: s => s.lessons >= 3 },
+  { id: "coder", icon: "💻", name: "کدنویس", desc: "۳ بار کد", check: s => s.codes >= 3 },
+  { id: "news_reader", icon: "📰", name: "خبرخوان", desc: "۳ بار اخبار", check: s => s.news >= 3 },
+  { id: "all_rounder", icon: "🏆", name: "همه‌فن‌حریف", desc: "همه بخش‌ها", check: s => s.chats > 0 && s.riddles > 0 && s.games > 0 && s.photos > 0 && s.summaries > 0 },
+];
+
+const $ = id => document.getElementById(id);
+const chat = $("chat"), input = $("input"), sendBtn = $("sendBtn");
+const moodBar = $("moodBar"), quickBar = $("quickBar");
+const avatarEmoji = $("avatarEmoji"), avatarImg = $("avatarImg"), avatarFace = $("avatarFace");
+
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+/* ========== آمار و دستاورد ========== */
+function loadStats() {
+  try {
+    const s = localStorage.getItem("hooshyar_stats");
+    if (s) stats = { ...stats, ...JSON.parse(s) };
+    const a = localStorage.getItem("hooshyar_achievements");
+    if (a) achievements = JSON.parse(a);
+  } catch (e) {}
+}
+function saveStats() {
+  localStorage.setItem("hooshyar_stats", JSON.stringify(stats));
+  checkAchievements();
+  renderStats();
+}
+function bumpStat(key) { stats[key] = (stats[key] || 0) + 1; saveStats(); }
+function checkAchievements() {
+  ACHIEVEMENTS.forEach(a => {
+    if (!achievements.includes(a.id) && a.check(stats)) {
+      achievements.push(a.id);
+      showToast(`🏆 دستاورد جدید: ${a.name}`, a.icon);
+    }
+  });
+  localStorage.setItem("hooshyar_achievements", JSON.stringify(achievements));
+  renderAchievements();
+}
+function renderStats() {
+  const grid = $("statsGrid"); if (!grid) return;
+  const items = [
+    { icon: "💬", label: "پیام‌های چت", value: stats.chats },
+    { icon: "🧩", label: "معماها", value: stats.riddles },
+    { icon: "🎮", label: "بازی‌ها", value: stats.games },
+    { icon: "📸", label: "عکس‌ها", value: stats.photos },
+    { icon: "📄", label: "خلاصه‌ها", value: stats.summaries },
+    { icon: "🎙️", label: "صداها", value: stats.voices },
+    { icon: "🌍", label: "ترجمه‌ها", value: stats.translations },
+    { icon: "📚", label: "درس‌ها", value: stats.lessons },
+    { icon: "💻", label: "کدها", value: stats.codes },
+    { icon: "📰", label: "اخبار", value: stats.news },
+  ];
+  grid.innerHTML = items.map(i => `<div class="stat-card rounded-xl p-3 text-center"><div class="text-2xl mb-1">${i.icon}</div><div class="text-xl font-bold text-indigo-300">${i.value}</div><div class="text-[10px] text-slate-400">${i.label}</div></div>`).join("");
+}
+function renderAchievements() {
+  const grid = $("achievementsGrid"); if (!grid) return;
+  grid.innerHTML = ACHIEVEMENTS.map(a => {
+    const unlocked = achievements.includes(a.id);
+    return `<div class="text-center ${unlocked ? "achievement-badge" : "achievement-badge locked"}">
+      <div class="text-4xl mb-1">${a.icon}</div>
+      <div class="text-xs font-bold">${a.name}</div>
+      <div class="text-[9px] text-slate-400">${a.desc}</div>
+    </div>`;
+  }).join("");
+}
+function showToast(msg, icon = "✨") {
+  const toast = document.createElement("div");
+  toast.className = "fixed top-16 left-1/2 -translate-x-1/2 z-50 glass rounded-2xl px-4 py-2 pop-in text-sm flex items-center gap-2";
+  toast.innerHTML = `<span class="text-2xl">${icon}</span><span>${msg}</span>`;
+  document.body.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = "0"; toast.style.transition = "opacity .5s"; }, 2500);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+/* ========== تم ========== */
+function applyTheme(name) {
+  const t = THEMES[name] || THEMES.purple;
+  const r = document.documentElement.style;
+  Object.keys(t).forEach(k => { if (k !== "name" && k !== "preview") r.setProperty("--theme-" + k, t[k]); });
+  ["orb1","orb2","orb3"].forEach(k => r.setProperty("--" + k, t[k]));
+  settings.theme = name;
+}
+function applyFontScale(v) { document.documentElement.style.fontSize = v + "%"; settings.fontScale = v; $("fontValue").textContent = v + "٪"; }
+function renderThemeGrid() {
+  const grid = $("themeGrid"); grid.innerHTML = "";
+  Object.entries(THEMES).forEach(([key, t]) => {
+    const sw = document.createElement("button");
+    sw.className = `theme-swatch ${settings.theme === key ? "active" : ""}`;
+    sw.style.background = t.preview; sw.title = t.name;
+    sw.onclick = () => { applyTheme(key); renderThemeGrid(); };
+    grid.appendChild(sw);
+  });
+}
+
+/* ========== آواتار ========== */
+const EMOJIS = ["🤖","😄","🦊","🐱","🐼","🦁","🐸","🦉","🐨","🐧","🦄","🐙","🐢","🦋","🌟","🚀","🎨","🎧","📚","🎮","🍕","☕","🌈","💜"];
+function renderAvatar() {
+  avatarFace.className = `w-14 h-14 rounded-2xl flex items-center justify-center text-2xl bg-slate-800 border-2 overflow-hidden ${getMoodColorClass()}`;
+  if (avatarData.type === "emoji") { avatarEmoji.classList.remove("hidden"); avatarImg.classList.add("hidden"); avatarEmoji.textContent = avatarData.value; }
+  else { avatarEmoji.classList.add("hidden"); avatarImg.classList.remove("hidden"); avatarImg.src = avatarData.value; }
+}
+function getMoodColorClass() { const m = MOODS.find(x => x.key === currentMood); return m ? m.color : "mood-neutral"; }
+function openAvatarModal() {
+  const picker = $("emojiPicker"); picker.innerHTML = "";
+  EMOJIS.forEach(e => { const b = document.createElement("button"); b.className = "text-2xl p-1.5 rounded-lg hover:bg-indigo-600/40 transition"; b.textContent = e; b.onclick = () => { avatarData = { type: "emoji", value: e }; renderAvatar(); }; picker.appendChild(b); });
+  $("avatarModal").classList.remove("hidden"); $("avatarModal").classList.add("flex");
+}
+function closeAvatarModal() { $("avatarModal").classList.add("hidden"); $("avatarModal").classList.remove("flex"); }
+
+/* ========== تب‌ها ========== */
+function switchTab(name) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+  $("tab-" + name).classList.remove("hidden");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+}
+
+/* ========== حال‌ها ========== */
+function renderMoods() {
+  moodBar.innerHTML = "";
+  MOODS.forEach(m => {
+    const btn = document.createElement("button");
+    btn.className = `px-2.5 py-1 rounded-full text-xs border transition-all duration-200 bg-slate-800/60 border-slate-700 text-slate-300 hover:bg-slate-700/70 ${m.key === currentMood ? "mood-active" : ""}`;
+    btn.innerHTML = `<span class="ml-1">${m.emoji}</span>${m.label}`;
+    btn.onclick = () => setMood(m.key); moodBar.appendChild(btn);
+  });
+}
+function setMood(key) { currentMood = key; renderMoods(); renderQuick(); renderAvatar(); }
+function renderQuick() {
+  quickBar.innerHTML = "";
+  (QUICK_PROMPTS[currentMood] || []).forEach(p => {
+    const b = document.createElement("button");
+    b.className = "whitespace-nowrap text-xs px-3 py-1.5 rounded-full bg-slate-800/70 hover:bg-indigo-600/60 border border-slate-700 text-slate-300 transition-all active:scale-95";
+    b.textContent = p; b.onclick = () => { input.value = p; input.focus(); }; quickBar.appendChild(b);
+  });
+}
+
+/* ========== AI ========== */
+async function callAI(messages, maxTokens = CONFIG.MAX_TOKENS, temperature = CONFIG.TEMPERATURE, model = null) {
+  const res = await fetch(CONFIG.API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": `Bearer ${CONFIG.API_KEY}` },
+    body: JSON.stringify({ model: model || CONFIG.MODEL, messages, temperature, max_tokens: maxTokens }),
+  });
+  if (!res.ok) { const t = await res.text().catch(() => ""); throw new Error(`HTTP ${res.status}: ${t.slice(0, 200)}`); }
+  const data = await res.json();
+  return data.choices?.[0]?.message?.content?.trim() || "";
+}
+
+/* ========== چت ========== */
+function addMessage(role, content) {
+  const wrap = document.createElement("div");
+  wrap.className = `flex ${role === "user" ? "justify-start" : "justify-end"} fade-in`;
+  const bubble = document.createElement("div");
+  bubble.className = role === "user" ? "max-w-[85%] px-4 py-2.5 rounded-2xl rounded-br-sm text-sm leading-7 whitespace-pre-wrap bg-gradient-to-l from-indigo-600 to-purple-600 text-white shadow-lg" : "max-w-[85%] px-4 py-2.5 rounded-2xl rounded-bl-sm text-sm leading-7 whitespace-pre-wrap glass text-slate-100";
+  bubble.innerHTML = (role === "assistant" ? '<span class="text-base ml-1">✨</span>' : "") + escapeHtml(content);
+  wrap.appendChild(bubble); chat.appendChild(wrap); chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
+}
+function showTyping() {
+  const wrap = document.createElement("div"); wrap.id = "typing"; wrap.className = "flex justify-end fade-in";
+  wrap.innerHTML = `<div class="glass rounded-2xl rounded-bl-sm px-4 py-3 flex gap-1.5"><span class="typing-dot w-2 h-2 bg-indigo-400 rounded-full"></span><span class="typing-dot w-2 h-2 bg-indigo-400 rounded-full"></span><span class="typing-dot w-2 h-2 bg-indigo-400 rounded-full"></span></div>`;
+  chat.appendChild(wrap); chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
+}
+function hideTyping() { document.getElementById("typing")?.remove(); }
+async function send() {
+  const text = input.value.trim(); if (!text || isLoading) return;
+  addMessage("user", text); input.value = ""; input.style.height = "auto";
+  isLoading = true; sendBtn.disabled = true; showTyping();
+  bumpStat("chats");
+  try {
+    const messages = [{ role: "system", content: BASE_SYSTEM + "\n" + (MOOD_RULES[currentMood] || "") + "\n" + (PERSONALITIES[settings.personality] || "") }, ...history.slice(-6), { role: "user", content: text }];
+    const reply = await callAI(messages);
+    hideTyping(); addMessage("assistant", reply);
+    history.push({ role: "user", content: text }, { role: "assistant", content: reply });
+  } catch (e) {
+    hideTyping(); addMessage("assistant", "ارتباط برقرار نشد. ⚡");
+  } finally { isLoading = false; sendBtn.disabled = false; input.focus(); }
+}
+
+/* ========== بازی ========== */
+const WORD_BANK = ["کتاب","مدرسه","پنجره","دوستی","آسمان","دریا","پرنده","خورشید","مهتاب","ستاره","باران","آواز","داستان","شعر","قلم","دفتر","چراغ","آینه","گلستان","شکوفه","نسیم","بهار","ساعت","خیابان","بازار","کوچه","پرواز","آرزو","لبخند","شادی","آرامش","امید","عشق","موسیقی","نقاشی","سینما","سفر","جاده","قطار","کشتی","جزیره","ساحل","موج","فانوس","شمع","پروانه","گنجشک","کبوتر","عقاب","شیر","پلنگ","آهو","خرگوش","ماهی","دلفین","اسب","شتر","فیل","زرافه","میمون","پاندا"];
+function pickWord() { const five = WORD_BANK.filter(w => w.length === 5 && !w.includes("‌")); return five[Math.floor(Math.random() * five.length)]; }
+let wordGame = null;
+function startWordGame() { wordGame = { target: pickWord(), attempts: [], maxTries: 6, done: false }; renderWordGame(); }
+function renderWordGame() {
+  const el = $("gameContainer"); if (!el) return;
+  let html = `<div class="flex items-center justify-between mb-3"><h2 class="font-bold text-indigo-300">🎯 حدس کلمه</h2><button onclick="exitGame()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-full">بازگشت</button></div>`;
+  wordGame.attempts.forEach(att => { html += `<div class="mb-2 text-center" dir="rtl">`; for (let i = 0; i < 5; i++) html += `<span class="word-letter ${att.result[i]}">${escapeHtml(att.word[i] || "")}</span>`; html += `</div>`; });
+  for (let r = wordGame.attempts.length; r < wordGame.maxTries; r++) { html += `<div class="mb-2 text-center opacity-30" dir="rtl">`; for (let i = 0; i < 5; i++) html += `<span class="word-letter">·</span>`; html += `</div>`; }
+  if (!wordGame.done) html += `<div class="mt-3 flex gap-2"><input id="wordGuess" type="text" maxlength="5" placeholder="کلمه..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm outline-none focus:border-indigo-500 text-center tracking-widest" /><button onclick="submitWordGuess()" class="bg-indigo-600 hover:bg-indigo-500 rounded-xl px-4 py-2 text-sm font-bold">حدس</button></div><div id="wordFeedback" class="mt-2 text-sm text-center"></div>`;
+  else html += `<div class="mt-3 text-center p-3 rounded-xl bg-indigo-600/20 border border-indigo-500/40"><div class="text-2xl mb-1">${wordGame.won ? "🎉" : "😔"}</div><div class="font-bold">${wordGame.won ? "بردی!" : "باختی!"} کلمه: ${escapeHtml(wordGame.target)}</div><button onclick="startWordGame()" class="mt-2 text-xs bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-full font-bold">بازی جدید</button></div>`;
+  el.innerHTML = html; if (!wordGame.done) $("wordGuess")?.focus();
+}
+function submitWordGuess() {
+  const inp = $("wordGuess"), fb = $("wordFeedback"); const guess = (inp.value || "").trim();
+  if (!guess || guess.length !== 5) { fb.textContent = "❗ کلمه باید ۵ حرف باشد"; return; }
+  const target = wordGame.target; const result = new Array(5).fill("absent"); const tLeft = target.split("");
+  for (let i = 0; i < 5; i++) if (guess[i] === target[i]) { result[i] = "correct"; tLeft[i] = null; }
+  for (let i = 0; i < 5; i++) { if (result[i] === "correct") continue; const idx = tLeft.indexOf(guess[i]); if (idx !== -1) { result[i] = "present"; tLeft[idx] = null; } }
+  wordGame.attempts.push({ word: guess, result });
+  if (guess === target) { wordGame.done = true; wordGame.won = true; bumpStat("games"); }
+  else if (wordGame.attempts.length >= wordGame.maxTries) { wordGame.done = true; wordGame.won = false; bumpStat("games"); }
+  renderWordGame();
+}
+let rpsState = { user: 0, ai: 0, round: 0 };
+function startRPS() { rpsState = { user: 0, ai: 0, round: 0 }; renderRPS(); }
+function renderRPS() {
+  const el = $("gameContainer"); if (!el) return;
+  el.innerHTML = `<div class="flex items-center justify-between mb-3"><h2 class="font-bold text-pink-300">✊ سنگ کاغذ قیچی</h2><button onclick="exitGame()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-full">بازگشت</button></div><div class="flex justify-around items-center p-4 rounded-2xl bg-slate-800/50 border border-slate-700 mb-3"><div class="text-center"><div class="text-xs text-slate-400 mb-1">تو</div><div class="text-2xl font-bold text-indigo-300">${rpsState.user}</div></div><div class="text-slate-500 text-sm">دور ${rpsState.round} / ۵</div><div class="text-center"><div class="text-xs text-slate-400 mb-1">هوش‌یار</div><div class="text-2xl font-bold text-pink-300">${rpsState.ai}</div></div></div><div class="grid grid-cols-3 gap-2"><button class="rps-btn glass rounded-2xl p-4" data-rps="rock"><div class="text-3xl">✊</div></button><button class="rps-btn glass rounded-2xl p-4" data-rps="paper"><div class="text-3xl">✋</div></button><button class="rps-btn glass rounded-2xl p-4" data-rps="scissors"><div class="text-3xl">✌️</div></button></div><div id="rpsResult" class="mt-3 text-center text-sm min-h-[40px]"></div><div id="rpsFinal" class="text-center"></div>`;
+  document.querySelectorAll("[data-rps]").forEach(b => b.onclick = () => playRPS(b.dataset.rps));
+}
+function playRPS(userPick) {
+  if (rpsState.round >= 5) return;
+  const picks = ["rock", "paper", "scissors"]; const aiPick = picks[Math.floor(Math.random() * 3)];
+  const emojiMap = { rock: "✊", paper: "✋", scissors: "✌️" };
+  let result = "draw";
+  if (userPick !== aiPick) { if ((userPick === "rock" && aiPick === "scissors") || (userPick === "paper" && aiPick === "rock") || (userPick === "scissors" && aiPick === "paper")) result = "win"; else result = "lose"; }
+  rpsState.round++; if (result === "win") rpsState.user++; else if (result === "lose") rpsState.ai++;
+  $("rpsResult").innerHTML = `<div class="inline-block glass rounded-xl px-4 py-2">تو: <span class="text-2xl">${emojiMap[userPick]}</span> — هوش‌یار: <span class="text-2xl">${emojiMap[aiPick]}</span><div class="font-bold mt-1 ${result === "win" ? "text-green-400" : result === "lose" ? "text-red-400" : "text-slate-300"}">${result === "win" ? "بردی! 🎉" : result === "lose" ? "باختی 😅" : "مساوی 🤝"}</div></div>`;
+  setTimeout(() => {
+    if (rpsState.round >= 5) { const w = rpsState.user > rpsState.ai ? "تو بردی! 🏆" : rpsState.user < rpsState.ai ? "هوش‌یار برد 😎" : "مساوی! 🤝"; bumpStat("games"); $("rpsFinal").innerHTML = `<div class="mt-3 p-3 rounded-xl bg-indigo-600/20 border border-indigo-500/40 font-bold">${w}</div><button onclick="startRPS()" class="mt-2 text-xs bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-full font-bold">بازی جدید</button>`; }
+    else renderRPS();
+  }, 900);
+}
+let ttt = { board: Array(9).fill(""), turn: "X", done: false, winner: null };
+function startTTT() { ttt = { board: Array(9).fill(""), turn: "X", done: false, winner: null }; renderTTT(); }
+function renderTTT() {
+  const el = $("gameContainer"); if (!el) return;
+  let cells = "";
+  for (let i = 0; i < 9; i++) { const v = ttt.board[i]; const cls = v === "X" ? "text-indigo-400" : v === "O" ? "text-pink-400" : ""; const win = ttt.winner && ttt.winner.line?.includes(i) ? "win" : ""; cells += `<button class="ttt-cell aspect-square rounded-xl bg-slate-800/60 border border-slate-700 text-4xl font-bold flex items-center justify-center ${cls} ${win} ${v ? "taken" : ""}" data-cell="${i}">${v}</button>`; }
+  el.innerHTML = `<div class="flex items-center justify-between mb-3"><h2 class="font-bold text-cyan-300">❌ دوز</h2><button onclick="exitGame()" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-full">بازگشت</button></div><p class="text-xs text-slate-400 mb-2 text-center">تو ✕ — هوش‌یار ○</p><div class="grid grid-cols-3 gap-2 max-w-xs mx-auto">${cells}</div><div id="tttResult" class="mt-3 text-center text-sm min-h-[40px] font-bold"></div><div class="text-center mt-2"><button onclick="startTTT()" class="text-xs bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-full font-bold">دوباره</button></div>`;
+  document.querySelectorAll("[data-cell]").forEach(b => b.onclick = () => tttPlay(parseInt(b.dataset.cell)));
+  if (ttt.done) { const r = $("tttResult"); if (ttt.winner?.player === "X") r.innerHTML = `<span class="text-green-400">🎉 بردی!</span>`; else if (ttt.winner?.player === "O") r.innerHTML = `<span class="text-red-400">هوش‌یار برد 😎</span>`; else if (ttt.winner === "draw") r.innerHTML = `<span class="text-slate-300">مساوی 🤝</span>`; bumpStat("games"); }
+}
+function checkTTT(b) { const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]; for (const l of lines) if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[1]] === b[l[2]]) return { player: b[l[0]], line: l }; return b.every(c => c) ? "draw" : null; }
+function tttPlay(i) { if (ttt.done || ttt.board[i]) return; ttt.board[i] = "X"; const r1 = checkTTT(ttt.board); if (r1) { ttt.done = true; ttt.winner = r1; renderTTT(); return; } const best = bestMove(ttt.board, "O"); if (best !== -1) ttt.board[best] = "O"; const r2 = checkTTT(ttt.board); if (r2) { ttt.done = true; ttt.winner = r2; } renderTTT(); }
+function bestMove(board, player) { for (let i = 0; i < 9; i++) { if (!board[i]) { board[i] = player; if (checkTTT(board)?.player === player) { board[i] = ""; return i; } board[i] = ""; } } const opp = player === "O" ? "X" : "O"; for (let i = 0; i < 9; i++) { if (!board[i]) { board[i] = opp; if (checkTTT(board)?.player === opp) { board[i] = ""; return i; } board[i] = ""; } } if (!board[4]) return 4; const corners = [0, 2, 6, 8].filter(i => !board[i]); if (corners.length) return corners[Math.floor(Math.random() * corners.length)]; const empty = board.map((v, i) => v ? null : i).filter(i => i !== null); return empty[Math.floor(Math.random() * empty.length)]; }
+function openGame(name) { $("tab-play").classList.add("hidden"); const wrap = document.createElement("section"); wrap.id = "gameWrap"; wrap.className = "absolute inset-0 overflow-y-auto px-4 pb-6"; wrap.innerHTML = `<div id="gameContainer" class="glass rounded-2xl p-4 mt-2"></div>`; document.querySelector(".flex-1.overflow-hidden.relative").appendChild(wrap); if (name === "word") startWordGame(); if (name === "rps") startRPS(); if (name === "ttt") startTTT(); }
+function exitGame() { $("gameWrap")?.remove(); $("tab-play").classList.remove("hidden"); }
+
+/* ========== معما ========== */
+let currentRiddle = null;
+async function newRiddle() {
+  const el = $("riddleText"); el.innerHTML = '<span class="text-slate-400">در حال ساخت معما... ✨</span>'; $("riddleFeedback").textContent = ""; $("riddleAnswer").value = "";
+  try {
+    const reply = await callAI([{ role: "system", content: "تو معماگر فارسی هستی. قالب: خط اول معما، خط دوم با «جواب:» جواب." }, { role: "user", content: "یک معمای جالب متوسط بده." }], 300);
+    const idx = reply.indexOf("جواب:"); let question = reply, answer = "";
+    if (idx !== -1) { question = reply.slice(0, idx).trim(); answer = reply.slice(idx + 5).trim(); }
+    currentRiddle = { question, answer }; el.textContent = question;
+  } catch (e) { el.textContent = "خطا. ⚡"; }
+}
+async function checkRiddle() {
+  if (!currentRiddle) return; const userAns = $("riddleAnswer").value.trim(); if (!userAns) return;
+  const fb = $("riddleFeedback"); fb.innerHTML = '<span class="text-slate-400">بررسی... ✨</span>';
+  try {
+    const reply = await callAI([{ role: "system", content: "تو داور منصفی. جواب را مقایسه کن. اگر درست بود «درست!» و تشویق. اگر غلط بود «نزدیک بود» و جواب درست. حداکثر ۲ جمله." }, { role: "user", content: `سوال: ${currentRiddle.question}\nجواب درست: ${currentRiddle.answer}\nجواب کاربر: ${userAns}` }], 120);
+    const isCorrect = reply.includes("درست") || reply.includes("آفرین") || reply.includes("عالی");
+    bumpStat("riddles");
+    fb.innerHTML = `<div class="${isCorrect ? "text-green-400" : "text-yellow-400"}">${escapeHtml(reply)}</div>`;
+  } catch (e) { fb.innerHTML = '<span class="text-red-400">خطا. ⚡</span>'; }
+}
+
+/* ========== درس ========== */
+async function teach() {
+  const topic = $("lessonTopic").value.trim(); if (!topic) return;
+  const area = $("lessonArea"); area.innerHTML = '<div class="text-center text-slate-400 py-4">آماده‌سازی... 📚</div>';
+  try {
+    const reply = await callAI([{ role: "system", content: "تو معلم فارسی. قالب: ## خلاصه\n## توضیح\n## مثال\nمارک‌داون نکن." }, { role: "user", content: `موضوع: ${topic}` }], 500);
+    let html = '<div class="lesson-block p-4 text-sm leading-7">';
+    reply.split("\n").forEach(l => { const t = l.trim(); if (t.startsWith("## ")) html += `<div class="font-bold text-indigo-300 mt-2 mb-1">${escapeHtml(t.slice(3))}</div>`; else if (t) html += `<div class="text-slate-200">${escapeHtml(t)}</div>`; });
+    html += `</div><div class="text-center mt-3"><button id="quizBtn" class="bg-pink-600 hover:bg-pink-500 rounded-xl px-4 py-2 text-sm font-bold">📝 کوییز</button></div><div id="quizArea" class="mt-3"></div>`;
+    area.innerHTML = html; $("quizBtn").onclick = () => generateQuiz(topic);
+    bumpStat("lessons");
+  } catch (e) { area.innerHTML = '<div class="text-red-400 text-center">خطا. ⚡</div>'; }
+}
+async function generateQuiz(topic) {
+  const qa = $("quizArea"); qa.innerHTML = '<div class="text-center text-slate-400 py-3">کوییز... 📝</div>';
+  try {
+    const reply = await callAI([{ role: "system", content: "تو معلمی. سوال چهارگزینه‌ای. قالب:\nسوال: ...\n1) ...\n2) ...\n3) ...\n4) ...\nجواب: 2" }, { role: "user", content: `موضوع: ${topic}` }], 250);
+    const lines = reply.split("\n").map(l => l.trim()).filter(Boolean); let q = "", opts = [], correct = 1;
+    for (const l of lines) { if (l.startsWith("سوال")) q = l.replace(/^سوال\s*[:：]\s*/, ""); else if (/^[1-4]\)/.test(l)) opts.push(l.replace(/^[1-4]\)\s*/, "")); else if (l.startsWith("جواب")) correct = parseInt(l.replace(/\D/g, "")) || 1; }
+    if (!q || opts.length < 4) throw new Error("bad");
+    qa.innerHTML = `<div class="lesson-block p-4"><div class="font-bold text-pink-300 mb-3">📝 ${escapeHtml(q)}</div><div class="space-y-2">${opts.map((o, i) => `<button class="quiz-option w-full text-right p-2.5 rounded-xl border border-slate-700 bg-slate-800/60 text-sm" data-i="${i+1}">${i+1}. ${escapeHtml(o)}</button>`).join("")}</div><div id="quizResult" class="mt-2 text-sm"></div></div>`;
+    document.querySelectorAll("[data-i]").forEach(b => { b.onclick = () => { const chosen = parseInt(b.dataset.i); document.querySelectorAll("[data-i]").forEach(x => x.classList.add("disabled")); if (chosen === correct) { b.classList.add("correct"); $("quizResult").innerHTML = '<span class="text-green-400">✅ آفرین!</span>'; } else { b.classList.add("wrong"); document.querySelector(`[data-i="${correct}"]`)?.classList.add("correct"); $("quizResult").innerHTML = '<span class="text-red-400">❌ جواب: ' + correct + '</span>'; } }; });
+  } catch (e) { qa.innerHTML = '<div class="text-red-400 text-center text-sm">خطا. ⚡</div>'; }
+}
+
+/* ========== کد ========== */
+let codeMode = "explain", codeLang = "python";
+function setupCode() {
+  document.querySelectorAll(".code-tab").forEach(b => { b.onclick = () => { document.querySelectorAll(".code-tab").forEach(x => x.classList.remove("active")); b.classList.add("active"); codeMode = b.dataset.code; if (codeMode === "generate") { $("codeInputArea").classList.add("hidden"); $("codePromptArea").classList.remove("hidden"); } else { $("codeInputArea").classList.remove("hidden"); $("codePromptArea").classList.add("hidden"); } }; });
+  document.querySelectorAll(".lang-chip").forEach(b => { b.onclick = () => { document.querySelectorAll(".lang-chip").forEach(x => x.classList.remove("bg-indigo-600", "text-white")); b.classList.add("bg-indigo-600", "text-white"); codeLang = b.dataset.lang; }; });
+  $("codeSubmitBtn").onclick = runCodeAI;
+  $("codeClearBtn").onclick = () => { $("codeInput").value = ""; $("codePrompt").value = ""; $("codeResult").innerHTML = ""; };
+}
+async function runCodeAI() {
+  const code = $("codeInput").value.trim(), prompt = $("codePrompt").value.trim(), result = $("codeResult");
+  if (codeMode === "generate" && !prompt) { result.innerHTML = '<div class="text-yellow-400 text-sm">دستور بده!</div>'; return; }
+  if (codeMode !== "generate" && !code) { result.innerHTML = '<div class="text-yellow-400 text-sm">کدت رو بذار.</div>'; return; }
+  result.innerHTML = '<div class="text-center text-slate-400 py-3">پردازش... 💻</div>';
+  const systemPrompts = { explain: `تو استاد برنامه‌نویسی. کد ${codeLang} را فارسی توضیح بده. ساختار: ## هدف\n## بخش‌های مهم\n## نکته`, debug: `تو دیباگر. کد ${codeLang} را بررسی کن. ساختار: ## مشکل\n## راه‌حل\n## توضیح`, generate: `تو برنامه‌نویس. کد ${codeLang} بنویس.`, optimize: `تو متخصص بهینه‌سازی. کد ${codeLang} را بهتر کن.` };
+  const userContent = codeMode === "generate" ? `درخواست: ${prompt}\nزبان: ${codeLang}` : `کد:\n\`\`\`${codeLang}\n${code}\n\`\`\``;
+  try {
+    const reply = await callAI([{ role: "system", content: systemPrompts[codeMode] }, { role: "user", content: userContent }], 1200);
+    const parts = reply.split(/```/); let html = '<div class="space-y-3">';
+    parts.forEach((p, i) => { if (i % 2 === 1) { const cleanCode = p.replace(/^\w+\n/, "").trim(); html += `<div class="relative"><button onclick="copyCode(this)" class="absolute top-2 left-2 bg-indigo-600 text-white text-[10px] px-2 py-1 rounded">کپی</button><div class="code-output">${escapeHtml(cleanCode)}</div></div>`; } else if (p.trim()) html += `<div class="lesson-block p-3 text-sm leading-7 text-slate-200">${formatCodeText(p)}</div>`; });
+    html += '</div>'; result.innerHTML = html; bumpStat("codes");
+  } catch (e) { result.innerHTML = '<div class="text-red-400 text-sm">خطا. ⚡</div>'; }
+}
+function formatCodeText(text) { return escapeHtml(text).replace(/^## (.+)$/gm, '<div class="font-bold text-indigo-300 mt-2 mb-1">$1</div>').replace(/\*\*(.+?)\*\*/g, '<strong class="text-indigo-200">$1</strong>').replace(/^- (.+)$/gm, '<div class="mr-3">• $1</div>').replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>'); }
+window.copyCode = function(btn) { const code = btn.nextElementSibling.textContent; navigator.clipboard.writeText(code).then(() => { btn.textContent = "✅"; setTimeout(() => btn.textContent = "کپی", 1500); }); };
+
+/* ========== زبان ========== */
+const LANGS = [{ code: "en", name: "English", flag: "🇬🇧" }, { code: "ar", name: "العربية", flag: "🇸🇦" }, { code: "fr", name: "Français", flag: "🇫🇷" }, { code: "de", name: "Deutsch", flag: "🇩🇪" }, { code: "es", name: "Español", flag: "🇪🇸" }, { code: "tr", name: "Türkçe", flag: "🇹🇷" }, { code: "it", name: "Italiano", flag: "🇮🇹" }, { code: "zh", name: "中文", flag: "🇨🇳" }];
+let currentLang = null, langMode = "chat", langHistory = [], langMessagesEl = null;
+function setupLang() {
+  renderLangGrid();
+  document.querySelectorAll(".lang-mode-tab").forEach(b => { b.onclick = () => { document.querySelectorAll(".lang-mode-tab").forEach(x => { x.classList.remove("active", "bg-indigo-600", "text-white"); x.classList.add("bg-slate-800", "border", "border-slate-700"); }); b.classList.add("active", "bg-indigo-600", "text-white"); langMode = b.dataset.mode; switchLangMode(); }; });
+  $("langSendBtn").onclick = sendLangChat; $("langInput").addEventListener("keydown", e => { if (e.key === "Enter") sendLangChat(); });
+  $("grammarBtn").onclick = checkGrammar; $("newWordBtn").onclick = loadNewWord; $("transBtn").onclick = doTranslate;
+  $("backLangBtn").onclick = () => { $("langMain").classList.add("hidden"); $("langGrid").classList.remove("hidden"); currentLang = null; langHistory = []; };
+}
+function renderLangGrid() { const grid = $("langGrid"); grid.innerHTML = ""; LANGS.forEach(l => { const b = document.createElement("button"); b.className = "lang-btn rounded-2xl p-3 text-center"; b.innerHTML = `<div class="text-3xl mb-1">${l.flag}</div><div class="font-bold text-sm">${l.name}</div>`; b.onclick = () => selectLang(l); grid.appendChild(b); }); }
+function selectLang(lang) { currentLang = lang; langHistory = []; $("langGrid").classList.add("hidden"); $("langMain").classList.remove("hidden"); switchLangMode(); }
+function switchLangMode() { ["langChat", "langGrammar", "langWord", "langTranslate"].forEach(id => $(id).classList.add("hidden")); if (langMode === "chat") { $("langChat").classList.remove("hidden"); langMessagesEl = $("langMessages"); if (langMessagesEl.children.length === 0) addLangMsg("assistant", `سلام! ${currentLang.name} تمرین کنیم. یک جمله بگو! 🌍`); } else if (langMode === "grammar") $("langGrammar").classList.remove("hidden"); else if (langMode === "word") { $("langWord").classList.remove("hidden"); if (!$("wordCard").innerHTML) loadNewWord(); } else if (langMode === "translate") $("langTranslate").classList.remove("hidden"); }
+function addLangMsg(role, content) { if (!langMessagesEl) return; const div = document.createElement("div"); div.className = `chat-msg flex ${role === "user" ? "justify-start" : "justify-end"}`; div.innerHTML = `<div class="max-w-[85%] px-3 py-2 rounded-xl text-sm leading-6 ${role === "user" ? "bg-indigo-600 text-white" : "glass text-slate-100"}">${escapeHtml(content)}</div>`; langMessagesEl.appendChild(div); langMessagesEl.scrollTop = langMessagesEl.scrollHeight; }
+async function sendLangChat() { const inp = $("langInput"), text = inp.value.trim(); if (!text || !currentLang) return; addLangMsg("user", text); inp.value = ""; addLangMsg("assistant", "…"); const lastBubble = langMessagesEl.lastElementChild.querySelector("div"); try { const reply = await callAI([{ role: "system", content: `تو معلم ${currentLang.name}. به ${currentLang.name} جواب بده و در پرانتز توضیح فارسی بده.` }, ...langHistory.slice(-6), { role: "user", content: text }], 400); lastBubble.innerHTML = escapeHtml(reply); langHistory.push({ role: "user", content: text }, { role: "assistant", content: reply }); } catch (e) { lastBubble.innerHTML = '<span class="text-red-400">خطا ⚡</span>'; } }
+async function checkGrammar() { const text = $("grammarInput").value.trim(); if (!text || !currentLang) return; const res = $("grammarResult"); res.innerHTML = '<div class="text-center text-slate-400 py-3">تصحیح... ✏️</div>'; try { const reply = await callAI([{ role: "system", content: `تو معلم گرامر ${currentLang.name}. ساختار: ## متن صحیح\n## اشتباهات\n## نکته` }, { role: "user", content: text }], 500); let html = '<div class="lesson-block p-3 text-sm leading-7">'; reply.split("\n").forEach(l => { const t = l.trim(); if (t.startsWith("## ")) html += `<div class="font-bold text-indigo-300 mt-2 mb-1">${escapeHtml(t.slice(3))}</div>`; else if (t) html += `<div class="text-slate-200">${escapeHtml(t)}</div>`; }); html += '</div>'; res.innerHTML = html; } catch (e) { res.innerHTML = '<div class="text-red-400">خطا ⚡</div>'; } }
+async function loadNewWord() { if (!currentLang) return; const card = $("wordCard"); card.innerHTML = '<div class="text-slate-400 py-3">واژه... 📖</div>'; try { const reply = await callAI([{ role: "system", content: `واژه جالب از ${currentLang.name}. قالب: کلمه:\nتلفظ:\nمعنی:\nمثال:` }, { role: "user", content: "واژه جدید" }], 250); let html = '<div class="space-y-2 text-right">'; reply.split("\n").filter(l => l.trim()).forEach(l => { const [k, ...v] = l.split(":"); if (v.length) html += `<div><span class="text-indigo-300 font-bold">${escapeHtml(k)}:</span> <span class="text-slate-200">${escapeHtml(v.join(":").trim())}</span></div>`; else html += `<div class="text-slate-300">${escapeHtml(l)}</div>`; }); html += '</div>'; card.innerHTML = html; } catch (e) { card.innerHTML = '<div class="text-red-400">خطا ⚡</div>'; } }
+async function doTranslate() { const text = $("transInput").value.trim(); if (!text) return; const src = $("srcLang").value, dst = $("dstLang").value; const res = $("transResult"); res.innerHTML = '<div class="text-slate-400">ترجمه... 🔄</div>'; try { const reply = await callAI([{ role: "system", content: `مترجم. از ${src} به ${dst}. فقط ترجمه.` }, { role: "user", content: text }], 400); res.innerHTML = `<div class="text-slate-100 leading-7">${escapeHtml(reply)}</div>`; bumpStat("translations"); } catch (e) { res.innerHTML = '<div class="text-red-400">خطا ⚡</div>'; } }
+
+/* ========== اخبار ========== */
+let currentNewsCat = "all";
+async function loadNews() {
+  const list = $("newsList"); list.innerHTML = '<div class="text-center text-slate-400 py-4">دریافت... 📡</div>';
+  const catPrompt = currentNewsCat === "all" ? "اخبار مهم صنعت گیم" : `اخبار دسته ${currentNewsCat}`;
+  try {
+    const reply = await callAI([{ role: "system", content: `خبرنگار گیم. ۵ خبر با قالب:\nعنوان: ...\nخلاصه: (۲ جمله)\nدسته: (ایران/جهانی/موبایل/PC)\n---` }, { role: "user", content: `${catPrompt}. امروز ${new Date().toLocaleDateString('fa-IR')}` }], 900);
+    const items = reply.split("---").filter(s => s.trim());
+    let html = "";
+    items.forEach(item => {
+      const title = (item.match(/عنوان:\s*(.+)/) || [])[1] || "";
+      const summary = (item.match(/خلاصه:\s*([\s\S]+?)(?=دسته:|$)/) || [])[1]?.trim() || "";
+      const cat = (item.match(/دسته:\s*(.+)/) || [])[1]?.trim() || "";
+      if (title) {
+        const catEmoji = cat.includes("ایران") ? "🇮🇷" : cat.includes("جهانی") ? "🌍" : cat.includes("موبایل") ? "📱" : "💻";
+        html += `<div class="news-card glass rounded-xl p-3 fade-in"><div class="flex items-start gap-2"><span class="text-lg">${catEmoji}</span><div class="flex-1"><div class="font-bold text-sm text-indigo-300 mb-1">${escapeHtml(title)}</div><div class="text-xs text-slate-300 leading-6">${escapeHtml(summary)}</div><div class="text-[10px] text-slate-500 mt-1">${escapeHtml(cat)}</div></div></div></div>`;
+      }
+    });
+    list.innerHTML = html || '<div class="text-center text-slate-400 py-4">خبری نیست.</div>';
+    bumpStat("news");
+  } catch (e) { list.innerHTML = '<div class="text-red-400 text-center text-sm py-4">خطا. ⚡</div>'; }
+}
+
+/* ========== آب‌وهوا ========== */
+const CITY_COORDS = { "تهران": { lat: 35.6892, lon: 51.3890 }, "اصفهان": { lat: 32.6546, lon: 51.6680 }, "مشهد": { lat: 36.2605, lon: 59.6168 }, "شیراز": { lat: 29.5918, lon: 52.5837 }, "تبریز": { lat: 38.0962, lon: 46.2738 }, "کرج": { lat: 35.8355, lon: 50.9915 }, "اهواز": { lat: 31.3183, lon: 48.6706 }, "قم": { lat: 34.6401, lon: 50.8764 }, "رشت": { lat: 37.2808, lon: 49.5832 }, "یزد": { lat: 31.8974, lon: 54.3569 }, "بندرعباس": { lat: 27.1865, lon: 56.2808 }, "کرمانشاه": { lat: 34.3142, lon: 47.0650 } };
+function weatherEmoji(code) { if (code === 0) return "☀️"; if (code <= 3) return "⛅"; if (code <= 48) return "🌫️"; if (code <= 57) return "🌦️"; if (code <= 67) return "🌧️"; if (code <= 77) return "❄️"; if (code <= 82) return "🌧️"; if (code <= 86) return "🌨️"; return "⛈️"; }
+function weatherDesc(code) { if (code === 0) return "صاف"; if (code <= 3) return "نیمه‌ابری"; if (code <= 48) return "مه"; if (code <= 57) return "نم‌نم"; if (code <= 67) return "بارانی"; if (code <= 77) return "برفی"; if (code <= 82) return "رگبار"; if (code <= 86) return "برف"; return "طوفان"; }
+function aqiLevel(pm25) { if (pm25 <= 12) return { label: "پاک", cls: "aqi-good", emoji: "🟢" }; if (pm25 <= 35) return { label: "متوسط", cls: "aqi-mod", emoji: "🟡" }; if (pm25 <= 55) return { label: "ناسالم برای گروه‌های حساس", cls: "aqi-bad", emoji: "🟠" }; return { label: "ناسالم", cls: "aqi-bad", emoji: "🔴" }; }
+async function getWeather(cityName) {
+  const result = $("weatherResult"); result.innerHTML = '<div class="text-center text-slate-400 py-6">دریافت... 🌤️</div>';
+  const coords = CITY_COORDS[cityName];
+  if (!coords) { result.innerHTML = '<div class="text-yellow-400 text-center py-4">شهر پیدا نشد.</div>'; return; }
+  try {
+    const wUrl = `${CONFIG.WEATHER_URL}?latitude=${coords.lat}&longitude=${coords.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=3`;
+    const w = await (await fetch(wUrl)).json();
+    let aqiHtml = "";
+    try { const a = await (await fetch(`${CONFIG.AIR_URL}?latitude=${coords.lat}&longitude=${coords.lon}&current=pm2_5,pm10&timezone=auto`)).json(); const pm25 = a.current?.pm2_5 ?? 0; const lvl = aqiLevel(pm25); aqiHtml = `<div class="mt-3 p-3 rounded-xl bg-slate-800/60"><div class="text-sm font-bold mb-1">🌬️ کیفیت هوا</div><div class="text-sm ${lvl.cls} font-bold">${lvl.emoji} ${lvl.label} (PM2.5: ${pm25.toFixed(1)})</div></div>`; } catch (e) {}
+    const cur = w.current, daily = w.daily;
+    let dailyHtml = "";
+    if (daily?.time) for (let i = 0; i < Math.min(3, daily.time.length); i++) { const d = new Date(daily.time[i]); const dayName = i === 0 ? "امروز" : i === 1 ? "فردا" : d.toLocaleDateString("fa-IR", { weekday: "long" }); dailyHtml += `<div class="flex items-center justify-between py-2 border-b border-slate-700/50 last:border-0"><span class="text-xs text-slate-400 w-16">${dayName}</span><span class="text-lg">${weatherEmoji(daily.weather_code[i])}</span><span class="text-xs text-slate-300">${weatherDesc(daily.weather_code[i])}</span><span class="text-xs font-bold text-indigo-300">${Math.round(daily.temperature_2m_max[i])}° / ${Math.round(daily.temperature_2m_min[i])}°</span></div>`; }
+    result.innerHTML = `<div class="text-center"><div class="text-lg font-bold text-indigo-300 mb-1">${escapeHtml(cityName)}</div><div class="weather-icon my-2">${weatherEmoji(cur.weather_code)}</div><div class="text-4xl font-extrabold">${Math.round(cur.temperature_2m)}°C</div><div class="text-sm text-slate-400 mt-1">${weatherDesc(cur.weather_code)} — احساس ${Math.round(cur.apparent_temperature)}°</div><div class="flex justify-center gap-4 mt-2 text-xs text-slate-300"><span>💧 ${cur.relative_humidity_2m}%</span><span>💨 ${Math.round(cur.wind_speed_10m)} km/h</span></div></div><div class="mt-4">${dailyHtml}</div>${aqiHtml}`;
+  } catch (e) { result.innerHTML = '<div class="text-red-400 text-center py-4">خطا. ⚡</div>'; }
+}
+
+/* ========== 📸 تحلیل عکس ========== */
+let visionImgBase64 = null, visionMode = "describe";
+function setupVision() {
+  $("visionFile").onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      visionImgBase64 = ev.target.result;
+      $("visionImg").src = visionImgBase64;
+      $("visionPreview").classList.remove("hidden");
+      $("visionBtn").disabled = false;
+    };
+    reader.readAsDataURL(f);
+  };
+  document.querySelectorAll(".vision-mode").forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll(".vision-mode").forEach(x => { x.classList.remove("active", "bg-indigo-600", "text-white"); x.classList.add("bg-slate-800", "border", "border-slate-700"); });
+      b.classList.add("active", "bg-indigo-600", "text-white");
+      visionMode = b.dataset.vmode;
+    };
+  });
+  $("visionBtn").onclick = analyzeImage;
+}
+async function analyzeImage() {
+  if (!visionImgBase64) return;
+  const result = $("visionResult");
+  result.innerHTML = '<div class="text-center text-slate-400 py-3">تحلیل... 📸✨</div>';
+  const prompts = {
+    describe: "این عکس را کامل به فارسی توصیف کن. چه چیزی می‌بینی؟",
+    food: "این عکس غذا را به فارسی تحلیل کن: اسم غذا، مواد اولیه احتمالی، تقریب کالری.",
+    text: "همه متن‌های داخل عکس را استخراج کن. با «متن استخراج شده:» شروع کن.",
+    translate: "متن داخل عکس را استخراج کن و به فارسی ترجمه کن.",
+  };
+  try {
+    const res = await fetch(CONFIG.API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${CONFIG.API_KEY}` },
+      body: JSON.stringify({
+        model: CONFIG.VISION_MODEL,
+        messages: [
+          { role: "user", content: [
+            { type: "text", text: prompts[visionMode] },
+            { type: "image_url", image_url: { url: visionImgBase64 } }
+          ]}
+        ],
+        max_tokens: 600,
+      }),
+    });
+    if (!res.ok) { const t = await res.text().catch(() => ""); throw new Error(`HTTP ${res.status}: ${t.slice(0, 150)}`); }
+    const data = await res.json();
+    const reply = data.choices?.[0]?.message?.content || "پاسخی دریافت نشد.";
+    result.innerHTML = `<div class="text-slate-200 leading-7 whitespace-pre-wrap">${escapeHtml(reply)}</div>`;
+    bumpStat("photos");
+  } catch (e) {
+    result.innerHTML = `<div class="text-red-400">خطا: ${escapeHtml(e.message)} ⚡<br/><span class="text-[10px] text-slate-500">اگر مدل تصویر را پشتیبانی نمی‌کند، در CONFIG.VISION_MODEL از gpt-4o استفاده کن.</span></div>`;
+  }
+}
+
+/* ========== 📄 خلاصه ========== */
+let sumMode = "short";
+function setupSummarize() {
+  document.querySelectorAll(".sum-mode").forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll(".sum-mode").forEach(x => { x.classList.remove("active", "bg-indigo-600", "text-white"); x.classList.add("bg-slate-800", "border", "border-slate-700"); });
+      b.classList.add("active", "bg-indigo-600", "text-white");
+      sumMode = b.dataset.smode;
+    };
+  });
+  $("sumBtn").onclick = summarize;
+  $("pdfFile").onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (f.type === "text/plain") {
+      const reader = new FileReader();
+      reader.onload = ev => { $("sumText").value = ev.target.result; };
+      reader.readAsText(f);
+    } else {
+      alert("فعلاً فقط فایل‌های TXT پشتیبانی می‌شوند. متن را کپی کن و در کادر بچسبان.");
+    }
+  };
+}
+async function summarize() {
+  const text = $("sumText").value.trim();
+  if (!text) { $("sumResult").innerHTML = '<div class="text-yellow-400 text-sm">اول متن را بنویس!</div>'; return; }
+  const result = $("sumResult");
+  result.innerHTML = '<div class="text-center text-slate-400 py-3">خلاصه... 📄✨</div>';
+  const prompts = {
+    short: "این متن را در ۲-۳ جمله فارسی خلاصه کن.",
+    bullet: "این متن را به صورت لیست بولت (۵-۷ نکته) فارسی خلاصه کن.",
+    key: "نکات کلیدی و اصلی این متن را به فارسی استخراج کن.",
+  };
+  try {
+    const reply = await callAI([
+      { role: "system", content: prompts[sumMode] },
+      { role: "user", content: text.slice(0, 8000) }
+    ], 600);
+    result.innerHTML = `<div class="text-slate-200 leading-7 whitespace-pre-wrap">${escapeHtml(reply)}</div>`;
+    bumpStat("summaries");
+  } catch (e) { result.innerHTML = '<div class="text-red-400">خطا. ⚡</div>'; }
+}
+
+/* ========== 🎙️ صدا ========== */
+let recognition = null, isRecording = false;
+function setupVoice() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    $("recordStatus").textContent = "مرورگر شما از این قابلیت پشتیبانی نمی‌کند. Chrome را امتحان کن.";
+    $("recordBtn").disabled = true;
+    return;
+  }
+  recognition = new SpeechRecognition();
+  recognition.lang = "fa-IR";
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  $("recordBtn").onclick = () => {
+    if (isRecording) { recognition.stop(); return; }
+    isRecording = true;
+    $("recordBtn").classList.add("recording-pulse");
+    $("recordStatus").textContent = "🔴 در حال ضبط... دوباره بزن تا متوقف شود";
+    recognition.start();
+  };
+  recognition.onresult = e => {
+    const text = e.results[0][0].transcript;
+    $("voiceResult").classList.remove("hidden");
+    $("voiceResult").innerHTML = `<div class="text-slate-200 leading-7">${escapeHtml(text)}</div>`;
+    $("voiceActions").classList.remove("hidden");
+    $("voiceResult").dataset.text = text;
+    bumpStat("voices");
+  };
+  recognition.onerror = e => {
+    $("recordStatus").textContent = "خطا: " + e.error;
+    isRecording = false;
+    $("recordBtn").classList.remove("recording-pulse");
+  };
+  recognition.onend = () => {
+    isRecording = false;
+    $("recordBtn").classList.remove("recording-pulse");
+    $("recordStatus").textContent = "ضبط متوقف شد — دوباره بزن";
+  };
+  $("voiceToChatBtn").onclick = () => {
+    const t = $("voiceResult").dataset.text || "";
+    input.value = t;
+    switchTab("chat");
+    input.focus();
+  };
+  $("voiceCopyBtn").onclick = () => {
+    const t = $("voiceResult").dataset.text || "";
+    navigator.clipboard.writeText(t).then(() => showToast("کپی شد!", "📋"));
+  };
+}
+
+/* ========== 🎵 موسیقی ========== */
+const TRACKS = [
+  { title: "آرامش صبح", artist: "Ambient", url: "https://cdn.pixabay.com/audio/2022/05/27/audio_1808fbf07a.mp3", icon: "🌅" },
+  { title: "تمرکز عمیق", artist: "Lo-Fi", url: "https://cdn.pixabay.com/audio/2022/01/18/audio_d0c6ff1bab.mp3", icon: "🎧" },
+  { title: "جنگل بارانی", artist: "Nature", url: "https://cdn.pixabay.com/audio/2022/03/10/audio_2e55f5e5c5.mp3", icon: "🌧️" },
+  { title: "پیانو ملایم", artist: "Piano", url: "https://cdn.pixabay.com/audio/2022/10/25/audio_946bc7b45e.mp3", icon: "🎹" },
+  { title: "موج دریا", artist: "Nature", url: "https://cdn.pixabay.com/audio/2022/03/15/audio_c8c8a73467.mp3", icon: "🌊" },
+];
+let audioPlayer = null, currentTrackIdx = 0;
+function setupMusic() {
+  const list = $("trackList");
+  list.innerHTML = TRACKS.map((t, i) => `<button class="w-full text-right glass rounded-xl p-3 hover:border-indigo-500/50 border border-slate-700 transition-all" data-track="${i}"><div class="flex items-center gap-3"><div class="text-2xl">${t.icon}</div><div class="flex-1"><div class="font-bold text-sm">${t.title}</div><div class="text-xs text-slate-400">${t.artist}</div></div><div class="text-indigo-400">▶️</div></div></button>`).join("");
+  document.querySelectorAll("[data-track]").forEach(b => {
+    b.onclick = () => playTrack(parseInt(b.dataset.track));
+  });
+  audioPlayer = new Audio();
+  audioPlayer.addEventListener("timeupdate", () => {
+    if (!audioPlayer.duration) return;
+    const pct = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+    $("musicFill").style.width = pct + "%";
+    $("musicTime").textContent = formatTime(audioPlayer.currentTime);
+    $("musicDuration").textContent = formatTime(audioPlayer.duration);
+  });
+  audioPlayer.addEventListener("ended", () => nextTrack());
+  $("musicPlay").onclick = () => {
+    if (!audioPlayer.src) { playTrack(0); return; }
+    if (audioPlayer.paused) { audioPlayer.play(); $("musicPlay").textContent = "⏸️"; }
+    else { audioPlayer.pause(); $("musicPlay").textContent = "▶️"; }
+  };
+  $("musicNext").onclick = nextTrack;
+  $("musicPrev").onclick = prevTrack;
+  $("closeMusic").onclick = () => { $("musicFloating").classList.add("hidden"); audioPlayer.pause(); $("musicPlay").textContent = "▶️"; };
+  $("musicProgress").onclick = e => {
+    if (!audioPlayer.duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const pct = (e.clientX - rect.left) / rect.width;
+    audioPlayer.currentTime = pct * audioPlayer.duration;
+  };
+}
+function playTrack(idx) {
+  currentTrackIdx = idx;
+  const t = TRACKS[idx];
+  audioPlayer.src = t.url;
+  audioPlayer.play().catch(e => { showToast("پخش ناموفق (شاید فیلتر است)", "⚠️"); });
+  $("musicTitle").textContent = t.title;
+  $("musicArtist").textContent = t.artist;
+  $("musicIcon").textContent = t.icon;
+  $("musicFloating").classList.remove("hidden");
+  $("musicPlay").textContent = "⏸️";
+}
+function nextTrack() { playTrack((currentTrackIdx + 1) % TRACKS.length); }
+function prevTrack() { playTrack((currentTrackIdx - 1 + TRACKS.length) % TRACKS.length); }
+function formatTime(s) { const m = Math.floor(s / 60); const sec = Math.floor(s % 60); return `${m}:${sec.toString().padStart(2, "0")}`; }
+
+/* ========== تنظیمات ========== */
+function openSettings() { renderThemeGrid(); $("fontSlider").value = settings.fontScale; $("fontValue").textContent = settings.fontScale + "٪"; $("personalitySel").value = settings.personality; $("settingsModal").classList.remove("hidden"); $("settingsModal").classList.add("flex"); }
+function closeSettings() { $("settingsModal").classList.add("hidden"); $("settingsModal").classList.remove("flex"); }
+function saveSettings() { settings.fontScale = parseInt($("fontSlider").value); settings.personality = $("personalitySel").value; applyFontScale(settings.fontScale); localStorage.setItem("hooshyar_settings", JSON.stringify(settings)); localStorage.setItem("hooshyar_avatar", JSON.stringify(avatarData)); closeSettings(); showToast("ذخیره شد", "✅"); }
+function loadSettings() { try { const s = localStorage.getItem("hooshyar_settings"); if (s) settings = { ...settings, ...JSON.parse(s) }; const a = localStorage.getItem("hooshyar_avatar"); if (a) avatarData = JSON.parse(a); } catch (e) {} applyTheme(settings.theme); applyFontScale(settings.fontScale); }
+
+/* ========== بوت ========== */
+function boot() {
+  loadSettings();
+  loadStats();
+  document.querySelectorAll(".tab-btn").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+  setMood("neutral");
+  addMessage("assistant", "سلام! من هوش‌یارم 👋\n۱۴ بخش داری: چت، بازی، معما، درس، کد، زبان، اخبار، آب‌وهوا، تحلیل عکس، خلاصه، صدا، موسیقی، آمار، دستاورد. کدوم؟");
+  sendBtn.onclick = send;
+  input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+  input.addEventListener("input", () => { input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 112) + "px"; });
+  $("avatarBtn").onclick = openAvatarModal; $("closeAvatar").onclick = closeAvatarModal;
+  $("saveAvatar").onclick = () => { localStorage.setItem("hooshyar_avatar", JSON.stringify(avatarData)); closeAvatarModal(); renderAvatar(); };
+  $("resetAvatar").onclick = () => { avatarData = { type: "emoji", value: "🤖" }; renderAvatar(); closeAvatarModal(); };
+  $("avatarFile").onchange = e => { const f = e.target.files[0]; if (!f) return; const reader = new FileReader(); reader.onload = ev => { avatarData = { type: "image", value: ev.target.result }; renderAvatar(); }; reader.readAsDataURL(f); };
+  $("settingsBtn").onclick = openSettings; $("closeSettings").onclick = closeSettings; $("saveSettings").onclick = saveSettings;
+  $("fontSlider").oninput = e => { $("fontValue").textContent = e.target.value + "٪"; };
+  document.querySelectorAll("[data-game]").forEach(b => b.onclick = () => openGame(b.dataset.game));
+  $("newRiddleBtn").onclick = newRiddle; $("checkRiddleBtn").onclick = checkRiddle; $("riddleAnswer").addEventListener("keydown", e => { if (e.key === "Enter") checkRiddle(); }); newRiddle();
+  $("teachBtn").onclick = teach; $("lessonTopic").addEventListener("keydown", e => { if (e.key === "Enter") teach(); });
+  setupCode(); setupLang(); setupVision(); setupSummarize(); setupVoice(); setupMusic();
+  $("chatMicBtn").onclick = () => { switchTab("voice"); setTimeout(() => $("recordBtn").click(), 300); };
+  $("refreshNewsBtn").onclick = loadNews;
+  document.querySelectorAll(".news-filter").forEach(b => { b.onclick = () => { document.querySelectorAll(".news-filter").forEach(x => { x.classList.remove("active", "bg-indigo-600", "text-white"); x.classList.add("bg-slate-800", "border", "border-slate-700"); }); b.classList.add("active", "bg-indigo-600", "text-white"); b.classList.remove("bg-slate-800", "border", "border-slate-700"); currentNewsCat = b.dataset.cat; loadNews(); }; });
+  loadNews();
+  $("searchWeatherBtn").onclick = () => { const city = $("cityInput").value.trim(); if (city) getWeather(city); };
+  $("cityInput").addEventListener("keydown", e => { if (e.key === "Enter") { const city = $("cityInput").value.trim(); if (city) getWeather(city); } });
+  document.querySelectorAll(".city-chip").forEach(b => b.onclick = () => { $("cityInput").value = b.dataset.city; getWeather(b.dataset.city); });
+  $("resetStatsBtn").onclick = () => { if (confirm("همه آمار پاک شوند؟")) { stats = { chats: 0, riddles: 0, games: 0, photos: 0, summaries: 0, voices: 0, translations: 0, lessons: 0, codes: 0, news: 0 }; achievements = []; saveStats(); renderAchievements(); } };
+  renderStats(); renderAchievements();
+  renderAvatar();
+}
+boot();
+</script>
+</body>
+</html>
